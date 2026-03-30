@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פסנתר הקסם</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #020617;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            margin: 0 auto;
+            padding: 0.5rem;
+            box-sizing: border-box;
+            justify-content: space-between;
+        }
+
+        .header-section {
+            text-align: center;
+            flex-shrink: 0;
+            padding: 10px 0;
+        }
+
+        .main-title {
+            color: #fff;
+            font-size: clamp(2rem, 5vh, 3.5rem);
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+        .main-title span { color: #facc15; }
+
+        .instruction-text {
+            color: #cbd5e1;
+            font-size: clamp(1rem, 2vh, 1.3rem);
+            font-weight: 600;
+            line-height: 1.4;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .piano-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            padding: 10px 0;
+            width: 100%;
+        }
+
+        .piano-outer {
+            background: #050505;
+            padding: 12px 12px 0 12px;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            direction: ltr;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 4px solid #1e293b;
+            height: 100%; 
+            max-height: 46vh;
+            width: fit-content;
+            box-sizing: border-box;
+        }
+
+        .key {
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.05s, background 0.1s;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .white-key {
+            width: clamp(45px, 6vw, 70px); 
+            height: 100%; 
+            background: linear-gradient(to bottom, #eee 0%, #fff 5%, #f8fafc 95%, #cbd5e1 100%);
+            border: 1px solid #000;
+            border-radius: 0 0 8px 8px;
+            z-index: 1;
+            padding-bottom: 15px;
+        }
+
+        .white-key.active {
+            background: #fbbf24 !important;
+            transform: translateY(8px);
+            box-shadow: 0 5px 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .black-key {
+            width: clamp(28px, 4vw, 42px); 
+            height: 60%; 
+            background: linear-gradient(to bottom, #475569 0%, #000 100%);
+            margin-left: calc(clamp(28px, 4vw, 42px) / -2);
+            margin-right: calc(clamp(28px, 4vw, 42px) / -2);
+            z-index: 2;
+            border-radius: 0 0 5px 5px;
+            border: 1px solid #000;
+        }
+
+        .black-key.active {
+            filter: brightness(2.5);
+            transform: translateY(4px);
+        }
+
+        .key-label {
+            font-weight: 900;
+            font-size: clamp(0.9rem, 2.2vh, 1.2rem);
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        .black-key .key-label { color: #94a3b8; font-size: 0.8rem; }
+
+        .color-strip { width: 80%; height: 8px; border-radius: 4px; }
+
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-shrink: 0;
+            padding-bottom: 15px;
+        }
+
+        .songs-grid {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .song-btn {
+            background: #1e293b;
+            border: 2px solid #94a3b8;
+            border-radius: 0.75rem;
+            padding: 0.5rem 1.5rem;
+            color: #f1f5f9;
+            font-size: clamp(0.85rem, 1.7vh, 1.1rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .song-btn.active-song {
+            background: #facc15;
+            color: #000;
+            border-color: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+        }
+
+        .display-screen {
+            background: #0f172a;
+            border-radius: 0.75rem;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 1px solid #1e293b;
+            margin: 0 1rem;
+        }
+
+        .notes-grid {
+            display: flex;
+            gap: 8px;
+            direction: ltr;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .note-bubble {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .note-bubble.visible { opacity: 1; transform: scale(1); }
+        .note-bubble.highlight { transform: scale(1.3); box-shadow: 0 0 15px #fff; border: 2px solid white; }
+
+        .your-turn-msg { color: #facc15; font-size: 1.1rem; font-weight: 800; margin-top: 8px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header-section">
+            <h1 class="main-title">פסנתר <span>הקסם</span></h1>
+            <p class="instruction-text">
+                נגנו באופן חופשי על הפסנתר או בחרו שיר ולמדו את רצף התווים באמצעות עכבר/מקלדת
+            </p>
+        </div>
+
+        <div class="piano-container">
+            <div class="piano-outer">
+                <!-- White and Black keys mapping -->
+                <div class="key white-key" data-note="C" data-key="A" onmousedown="handleKey('C', 'A')"><span class="key-label">A</span><div class="color-strip" style="background:#ef4444"></div></div>
+                <div class="key black-key" data-note="C#" data-key="W" onmousedown="handleKey('C#', 'W')"><span class="key-label">W</span></div>
+                <div class="key white-key" data-note="D" data-key="S" onmousedown="handleKey('D', 'S')"><span class="key-label">S</span><div class="color-strip" style="background:#f97316"></div></div>
+                <div class="key black-key" data-note="D#" data-key="E" onmousedown="handleKey('D#', 'E')"><span class="key-label">E</span></div>
+                <div class="key white-key" data-note="E" data-key="D" onmousedown="handleKey('E', 'D')"><span class="key-label">D</span><div class="color-strip" style="background:#facc15"></div></div>
+                <div class="key white-key" data-note="F" data-key="F" onmousedown="handleKey('F', 'F')"><span class="key-label">F</span><div class="color-strip" style="background:#22c55e"></div></div>
+                <div class="key black-key" data-note="F#" data-key="T" onmousedown="handleKey('F#', 'T')"><span class="key-label">T</span></div>
+                <div class="key white-key" data-note="G" data-key="G" onmousedown="handleKey('G', 'G')"><span class="key-label">G</span><div class="color-strip" style="background:#06b6d4"></div></div>
+                <div class="key black-key" data-note="G#" data-key="Y" onmousedown="handleKey('G#', 'Y')"><span class="key-label">Y</span></div>
+                <div class="key white-key" data-note="A" data-key="H" onmousedown="handleKey('A', 'H')"><span class="key-label">H</span><div class="color-strip" style="background:#3b82f6"></div></div>
+                <div class="key black-key" data-note="A#" data-key="U" onmousedown="handleKey('A#', 'U')"><span class="key-label">U</span></div>
+                <div class="key white-key" data-note="B" data-key="J" onmousedown="handleKey('B', 'J')"><span class="key-label">J</span><div class="color-strip" style="background:#a855f7"></div></div>
+                <div class="key white-key" data-note="C2" data-key="K" onmousedown="handleKey('C2', 'K')"><span class="key-label">K</span><div class="color-strip" style="background:#ec4899"></div></div>
+                <div class="key black-key" data-note="C#2" data-key="O" onmousedown="handleKey('C#2', 'O')"><span class="key-label">O</span></div>
+                <div class="key white-key" data-note="D2" data-key="L" onmousedown="handleKey('D2', 'L')"><span class="key-label">L</span><div class="color-strip" style="background:#f43f5e"></div></div>
+            </div>
+        </div>
+
+        <div class="footer-section">
+            <div class="songs-grid">
+                <button id="btn-yonatan" class="song-btn" onclick="selectSong('yonatan')">🐥 יונתן הקטן</button>
+                <button id="btn-twinkle" class="song-btn" onclick="selectSong('twinkle')">⭐ נצנץ כוכב</button>
+                <button id="btn-train" class="song-btn" onclick="selectSong('train')">🚂 הנה רכבת</button>
+            </div>
+
+            <div class="display-screen">
+                <div id="notes-display" class="notes-grid">
+                    <span id="empty-msg" class="text-slate-500 italic text-sm">בחרו שיר ללימוד</span>
+                </div>
+                <div id="play-now-msg" class="your-turn-msg hidden">עכשיו תורכם לנגן!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Frequencies for the piano notes
+        const freqs = { 
+            "C": 261.6, "C#": 277.2, "D": 293.7, "D#": 311.1, "E": 329.6, 
+            "F": 349.2, "F#": 370.0, "G": 392.0, "G#": 415.3, "A": 440.0, 
+            "A#": 466.2, "B": 493.9, "C2": 523.3, "C#2": 554.4, "D2": 587.3
+        };
+
+        const keyColors = {
+            'A': '#ef4444', 'W': '#64748b', 'S': '#f97316', 'E': '#64748b', 
+            'D': '#facc15', 'F': '#22c55e', 'T': '#64748b', 'G': '#06b6d4', 
+            'Y': '#64748b', 'H': '#3b82f6', 'U': '#64748b', 'J': '#a855f7', 
+            'K': '#ec4899', 'O': '#64748b', 'L': '#f43f5e'
+        };
+
+        const keyMapping = {
+            'a': 'C', 'w': 'C#', 's': 'D', 'e': 'D#', 'd': 'E', 'f': 'F', 
+            't': 'F#', 'g': 'G', 'y': 'G#', 'h': 'A', 'u': 'A#', 'j': 'B', 
+            'k': 'C2', 'o': 'C#2', 'l': 'D2'
+        };
+
+        const songs = {
+            yonatan: { notes: ["G", "E", "E", "F", "D", "D", "C", "D", "E", "F", "G", "G", "G"] },
+            twinkle: { notes: ["C", "C", "G", "G", "A", "A", "G", "F", "F", "E", "E", "D", "D", "C"] },
+            train: { notes: ["E", "D", "C", "D", "E", "E", "E", "D", "D", "D", "E", "G", "G"] }
+        };
+
+        let activeSongKey = null;
+        let isDemoRunning = false;
+
+        function play(note, label) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freqs[note], audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            setTimeout(() => osc.stop(), 600);
+
+            const keyEl = document.querySelector(`[data-key="${label}"]`);
+            if (keyEl) {
+                keyEl.classList.add('active');
+                setTimeout(() => keyEl.classList.remove('active'), 150);
+            }
+        }
+
+        function handleKey(note, label) { play(note, label); }
+
+        async function selectSong(songKey) {
+            if (isDemoRunning) return;
+            activeSongKey = songKey;
+            isDemoRunning = true;
+            
+            document.querySelectorAll('.song-btn').forEach(btn => btn.classList.remove('active-song'));
+            document.getElementById(`btn-${songKey}`).classList.add('active-song');
+
+            const display = document.getElementById('notes-display');
+            const playMsg = document.getElementById('play-now-msg');
+            display.innerHTML = ''; 
+            playMsg.classList.add('hidden');
+            
+            const songNotes = songs[songKey].notes;
+
+            for (let i = 0; i < songNotes.length; i++) {
+                if (activeSongKey !== songKey) break;
+                
+                const note = songNotes[i];
+                const label = Object.keys(keyMapping).find(k => keyMapping[k] === note).toUpperCase();
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'note-bubble';
+                bubble.innerText = label;
+                bubble.style.backgroundColor = keyColors[label];
+                display.appendChild(bubble);
+                
+                setTimeout(() => bubble.classList.add('visible'), 10);
+                bubble.classList.add('highlight');
+                
+                play(note, label);
+                
+                await new Promise(r => setTimeout(r, 650));
+                bubble.classList.remove('highlight');
+            }
+
+            if (activeSongKey === songKey) playMsg.classList.remove('hidden');
+            isDemoRunning = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const note = keyMapping[e.key.toLowerCase()];
+            if (note) handleKey(note, e.key.toUpperCase());
+        });
+    </script>
+</body>
+</html>
